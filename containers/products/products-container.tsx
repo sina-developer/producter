@@ -1,17 +1,21 @@
 'use client';
 
-import { useState } from 'react';
-import { useDebounce } from '@/hooks/use-debounce';
+import { useUrlFilters } from '@/hooks/use-url-filters';
 import { useProducts } from './hooks/use-products';
 import { FilterBar } from './components/filter-bar';
 import { ProductsTable } from './components/table';
 
 export function ProductsContainer() {
-  const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('all');
-  const [status, setStatus] = useState('all');
-
-  const debouncedSearch = useDebounce(search);
+  const {
+    search,
+    debouncedSearch,
+    category,
+    status,
+    setSearch,
+    setCategory,
+    setStatus,
+    resetFilters,
+  } = useUrlFilters();
 
   const { data, isFetchingNextPage, hasNextPage, fetchNextPage, isLoading } =
     useProducts({ search: debouncedSearch, category, status });
@@ -28,6 +32,7 @@ export function ProductsContainer() {
         onSearchChange={setSearch}
         onCategoryChange={setCategory}
         onStatusChange={setStatus}
+        onReset={resetFilters}
       />
       <ProductsTable
         products={products}
