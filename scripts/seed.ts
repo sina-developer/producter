@@ -61,6 +61,13 @@ function generateProduct(index: number): Product {
     { value: faker.number.int({ min: 10, max: 300 }), weight: 7 },
   ]);
 
+  const weightRanges: Record<Category, [number, number]> = {
+    Electronics: [0.1, 5],
+    Furniture: [5, 80],
+    Apparel: [0.1, 2],
+  };
+  const [minW, maxW] = weightRanges[category];
+
   return {
     id: index + 1,
     sku: `${CAT_PREFIX[category]}-${faker.string.numeric(3)}`,
@@ -70,6 +77,7 @@ function generateProduct(index: number): Product {
       faker.commerce.price({ min: 9.99, max: 999, dec: 2 }),
     ),
     stock,
+    weight: Number.parseFloat(faker.number.float({ min: minW, max: maxW, fractionDigits: 1 }).toFixed(1)),
     status: deriveStatus(stock),
   };
 }

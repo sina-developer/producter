@@ -8,6 +8,7 @@ export interface Product {
   category: Category;
   price: number;
   stock: number;
+  weight: number;
   status: Status;
 }
 

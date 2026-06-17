@@ -21,6 +21,7 @@ import { SkuInput } from '../components/sku-input';
 import { CategorySelect } from '../components/category-select';
 import { PriceStockRow } from '../components/price-stock-row';
 import { WeightField } from '../components/weight-field';
+import { StatusSelect } from '../components/status-select';
 import { FormFooter } from '../components/form-footer';
 import { toast } from 'sonner';
 
@@ -74,6 +75,8 @@ export function AddNewProductModal({
       category: data.category,
       price: Number(data.price),
       stock: Number(data.stock),
+      weight: Number(data.weight) || 0,
+      status: data.status,
     };
     mutation.mutate(payload);
   }
@@ -104,7 +107,10 @@ export function AddNewProductModal({
               </div>
 
               <PriceStockRow />
-              <WeightField />
+              <div className="grid grid-cols-2 gap-4">
+                <WeightField />
+                <StatusSelect />
+              </div>
             </div>
 
             <Separator />

@@ -1,5 +1,5 @@
 import { http } from '@/services';
-import type { Product, Category } from '@/containers/products/types';
+import type { Product, Category, Status } from '@/containers/products/types';
 
 export interface CreateProductPayload {
   name: string;
@@ -7,6 +7,8 @@ export interface CreateProductPayload {
   category: Category;
   price: number;
   stock: number;
+  weight: number;
+  status: Status;
 }
 
 export async function addProduct(payload: CreateProductPayload): Promise<Product> {

@@ -1,15 +1,7 @@
 import { z } from 'zod';
 import type { NextRequest } from 'next/server';
-import type { Product, Status } from '@/containers/products/types';
+import type { Product } from '@/containers/products/types';
 import { readProducts, writeProducts } from './_helpers';
-
-// ─── Shared utils ─────────────────────────────────────────────────────────────
-
-function deriveStatus(stock: number): Status {
-  if (stock === 0) return 'Out of Stock';
-  if (stock <= 10) return 'Low Stock';
-  return 'In Stock';
-}
 
 // ─── GET /api/products ────────────────────────────────────────────────────────
 
@@ -20,10 +12,7 @@ export async function GET(request: NextRequest) {
   const status = searchParams.get('status');
   const search = searchParams.get('search')?.toLowerCase() ?? '';
   const page = Math.max(1, Number(searchParams.get('page') ?? 1));
-  const limit = Math.min(
-    100,
-    Math.max(1, Number(searchParams.get('limit') ?? 20)),
-  );
+  const limit = Math.min(100, Math.max(1, Number(searchParams.get('limit') ?? 20)));
 
   const products = readProducts();
 
@@ -43,14 +32,7 @@ export async function GET(request: NextRequest) {
 
   return Response.json({
     data: filtered.slice(offset, offset + limit),
-    pagination: {
-      page,
-      limit,
-      total,
-      totalPages,
-      hasNext: page < totalPages,
-      hasPrev: page > 1,
-    },
+    pagination: { page, limit, total, totalPages, hasNext: page < totalPages, hasPrev: page > 1 },
   });
 }
 
@@ -62,6 +44,8 @@ const createProductSchema = z.object({
   category: z.enum(['Electronics', 'Furniture', 'Apparel'] as const),
   price: z.coerce.number().positive('Price must be greater than 0'),
   stock: z.coerce.number().int().min(0, 'Stock must be 0 or more'),
+  weight: z.coerce.number().min(0).default(0),
+  status: z.enum(['In Stock', 'Low Stock', 'Out of Stock'] as const),
 });
 
 export async function POST(request: NextRequest) {
@@ -75,12 +59,10 @@ export async function POST(request: NextRequest) {
     return Response.json({ errors }, { status: 422 });
   }
 
-  const { name, sku, category, price, stock } = parsed.data;
+  const { name, sku, category, price, stock, weight, status } = parsed.data;
   const products = readProducts();
 
-  const skuTaken = products.some(
-    (p) => p.sku.toLowerCase() === sku.toLowerCase(),
-  );
+  const skuTaken = products.some((p) => p.sku.toLowerCase() === sku.toLowerCase());
   if (skuTaken) {
     return Response.json(
       { error: { message: 'This SKU is already in use' } },
@@ -88,8 +70,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const nextId =
-    products.length > 0 ? Math.max(...products.map((p) => p.id)) + 1 : 1;
+  const nextId = products.length > 0 ? Math.max(...products.map((p) => p.id)) + 1 : 1;
 
   const newProduct: Product = {
     id: nextId,
@@ -98,7 +79,8 @@ export async function POST(request: NextRequest) {
     category,
     price,
     stock,
-    status: deriveStatus(stock),
+    weight,
+    status,
   };
 
   writeProducts([newProduct, ...products]);

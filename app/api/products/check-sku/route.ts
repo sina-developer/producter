@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { readProducts } from '../_helpers';
 
-// ─── GET /api/products/check-sku?sku=ELE-1001 ────────────────────────────────
+// ---- GET /api/products/check-sku?sku=ELE-1001 
 
 export async function GET(request: NextRequest) {
   const sku = request.nextUrl.searchParams.get('sku')?.trim();

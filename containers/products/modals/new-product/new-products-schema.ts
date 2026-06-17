@@ -23,6 +23,9 @@ export const schema = z
         'Stock must be 0 or more',
       ),
     weight: z.string(),
+    status: z.enum(['In Stock', 'Low Stock', 'Out of Stock'] as const, {
+      error: 'Status is required',
+    }),
     description: z
       .string()
       .max(DESCRIPTION_MAX, `Max ${DESCRIPTION_MAX} characters`),
@@ -49,5 +52,6 @@ export const DEFAULT_VALUES = {
   price: '',
   stock: '0',
   weight: '',
+  status: 'In Stock',
   description: '',
 } as unknown as FormValues;
