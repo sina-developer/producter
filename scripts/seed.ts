@@ -2,23 +2,47 @@ import { faker } from '@faker-js/faker';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Product, Category, Status } from '../containers/products/types';
-import { CATEGORIES, CAT_PREFIX } from '../constants/products';
+import {
+  CATEGORIES,
+  CAT_PREFIX,
+} from '../containers/products/constants/products';
 
 const PRODUCT_NAMES: Record<Category, string[]> = {
   Electronics: [
-    'Wireless Mouse', 'Mechanical Keyboard', 'USB-C Hub', 'Monitor Stand',
-    'Webcam HD', 'Noise-Cancelling Headphones', 'Portable SSD', 'LED Desk Lamp',
-    'Smart Speaker', 'Graphics Tablet',
+    'Wireless Mouse',
+    'Mechanical Keyboard',
+    'USB-C Hub',
+    'Monitor Stand',
+    'Webcam HD',
+    'Noise-Cancelling Headphones',
+    'Portable SSD',
+    'LED Desk Lamp',
+    'Smart Speaker',
+    'Graphics Tablet',
   ],
   Furniture: [
-    'Ergonomic Office Chair', 'Standing Desk', 'Bookshelf', 'Filing Cabinet',
-    'Monitor Arm', 'Desk Organiser', 'Footrest', 'Lumbar Cushion',
-    'Cable Management Tray', 'Storage Ottoman',
+    'Ergonomic Office Chair',
+    'Standing Desk',
+    'Bookshelf',
+    'Filing Cabinet',
+    'Monitor Arm',
+    'Desk Organiser',
+    'Footrest',
+    'Lumbar Cushion',
+    'Cable Management Tray',
+    'Storage Ottoman',
   ],
   Apparel: [
-    'Cotton Hoodie', 'Slim Fit Chinos', 'Merino Wool Sweater', 'Denim Jacket',
-    'Linen Shirt', 'Running Shorts', 'Leather Belt', 'Wool Socks',
-    'Waterproof Jacket', 'Polo Shirt',
+    'Cotton Hoodie',
+    'Slim Fit Chinos',
+    'Merino Wool Sweater',
+    'Denim Jacket',
+    'Linen Shirt',
+    'Running Shorts',
+    'Leather Belt',
+    'Wool Socks',
+    'Waterproof Jacket',
+    'Polo Shirt',
   ],
 };
 
@@ -42,14 +66,18 @@ function generateProduct(index: number): Product {
     sku: `${CAT_PREFIX[category]}-${faker.string.numeric(3)}`,
     name,
     category,
-    price: Number.parseFloat(faker.commerce.price({ min: 9.99, max: 999, dec: 2 })),
+    price: Number.parseFloat(
+      faker.commerce.price({ min: 9.99, max: 999, dec: 2 }),
+    ),
     stock,
     status: deriveStatus(stock),
   };
 }
 
 const COUNT = 124;
-const products: Product[] = Array.from({ length: COUNT }, (_, i) => generateProduct(i));
+const products: Product[] = Array.from({ length: COUNT }, (_, i) =>
+  generateProduct(i),
+);
 
 const outputPath = resolve(process.cwd(), 'data.json');
 writeFileSync(outputPath, JSON.stringify({ products }, null, 2));

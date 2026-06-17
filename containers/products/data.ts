@@ -1,5 +1,8 @@
 import type { Product, Status } from './types';
-import { CATEGORIES, CAT_PREFIX } from '@/constants/products';
+import {
+  CATEGORIES,
+  CAT_PREFIX,
+} from '@/containers/products/constants/products';
 
 const PRODUCT_NAMES = [
   'Precision Gaming Mouse',
@@ -16,7 +19,9 @@ const PRODUCT_NAMES = [
   'Portable Charger 20000mAh',
 ];
 
-const PRICES = [59.99, 249, 45, 129, 499, 65, 159, 180, 39.99, 299, 29.99, 49.99];
+const PRICES = [
+  59.99, 249, 45, 129, 499, 65, 159, 180, 39.99, 299, 29.99, 49.99,
+];
 const STOCKS = [142, 8, 0, 53, 12, 4, 210, 0, 87, 3, 25, 0];
 
 function deriveStatus(stock: number): Status {

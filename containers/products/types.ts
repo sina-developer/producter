@@ -10,3 +10,17 @@ export interface Product {
   stock: number;
   status: Status;
 }
+
+export interface Pagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNext: boolean;
+  hasPrev: boolean;
+}
+
+export interface ProductsResponse {
+  data: Product[];
+  pagination: Pagination;
+}
