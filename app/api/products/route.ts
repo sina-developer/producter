@@ -3,7 +3,7 @@ import type { NextRequest } from 'next/server';
 import type { Product } from '@/containers/products/types';
 import { readProducts, writeProducts } from './_helpers';
 
-// ─── GET /api/products ────────────────────────────────────────────────────────
+// ---- GET /api/products 
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -12,7 +12,10 @@ export async function GET(request: NextRequest) {
   const status = searchParams.get('status');
   const search = searchParams.get('search')?.toLowerCase() ?? '';
   const page = Math.max(1, Number(searchParams.get('page') ?? 1));
-  const limit = Math.min(100, Math.max(1, Number(searchParams.get('limit') ?? 20)));
+  const limit = Math.min(
+    100,
+    Math.max(1, Number(searchParams.get('limit') ?? 20)),
+  );
 
   const products = readProducts();
 
@@ -32,11 +35,18 @@ export async function GET(request: NextRequest) {
 
   return Response.json({
     data: filtered.slice(offset, offset + limit),
-    pagination: { page, limit, total, totalPages, hasNext: page < totalPages, hasPrev: page > 1 },
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages,
+      hasNext: page < totalPages,
+      hasPrev: page > 1,
+    },
   });
 }
 
-// ─── POST /api/products ───────────────────────────────────────────────────────
+// ---- POST /api/products 
 
 const createProductSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -62,7 +72,9 @@ export async function POST(request: NextRequest) {
   const { name, sku, category, price, stock, weight, status } = parsed.data;
   const products = readProducts();
 
-  const skuTaken = products.some((p) => p.sku.toLowerCase() === sku.toLowerCase());
+  const skuTaken = products.some(
+    (p) => p.sku.toLowerCase() === sku.toLowerCase(),
+  );
   if (skuTaken) {
     return Response.json(
       { error: { message: 'This SKU is already in use' } },
@@ -70,7 +82,8 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const nextId = products.length > 0 ? Math.max(...products.map((p) => p.id)) + 1 : 1;
+  const nextId =
+    products.length > 0 ? Math.max(...products.map((p) => p.id)) + 1 : 1;
 
   const newProduct: Product = {
     id: nextId,

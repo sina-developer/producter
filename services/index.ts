@@ -4,6 +4,7 @@ import axios, {
   type AxiosResponse,
   type AxiosError,
 } from 'axios';
+import { toast } from 'sonner';
 
 export class ApiError extends Error {
   readonly statusCode: number;
@@ -44,7 +45,18 @@ export function createApiClient(
     (error: AxiosError<ApiErrorPayload>) => {
       const status = error.response?.status ?? 0;
       const payload = error.response?.data;
-      const message = payload?.error?.message ?? error.message ?? 'Network error';
+      const message =
+        payload?.error?.message ?? error.message ?? 'Network error';
+
+      if (!error.response) {
+        const isTimeout = error.code === 'ECONNABORTED';
+        toast.error(isTimeout ? 'Request timed out' : 'Connection error', {
+          description: isTimeout
+            ? 'The server took too long to respond. Please try again.'
+            : 'Could not reach the server. Check your connection and try again.',
+        });
+      }
+
       return Promise.reject(new ApiError(message, status, payload?.error));
     },
   );
@@ -53,8 +65,6 @@ export function createApiClient(
 }
 
 export const apiClient = createApiClient();
-
-
 
 export const http = {
   get: <T>(url: string, config?: AxiosRequestConfig) =>

@@ -10,7 +10,7 @@ interface HeaderProps {
 
 export function Header({
   title = 'Overview',
-  projectName = 'Dotone',
+  projectName = 'producter',
   onMenuClick,
 }: HeaderProps) {
   return (

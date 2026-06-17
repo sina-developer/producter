@@ -1,79 +1,96 @@
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 import type { Product } from '../types';
 import { StatusBadge } from './status-badge';
 
-export const GRID_COLS =
-  'grid-cols-[100px_1fr_130px_90px_70px_80px_140px_80px]';
-export const COLUMNS = [
-  'SKU',
-  'PRODUCT NAME',
-  'CATEGORY',
-  'PRICE',
-  'STOCK',
-  'WEIGHT',
-  'STATUS',
-  'ACTIONS',
-] as const;
 
 interface ProductRowProps {
   readonly product: Product;
-  readonly top: number;
-  readonly height: number;
+  readonly index: number;
+  readonly measureRef: (node: Element | null) => void;
   readonly onEdit: (product: Product) => void;
   readonly onDelete: (product: Product) => void;
 }
 
+function Cell({
+  label,
+  children,
+  className,
+}: {
+  readonly label: string;
+  readonly children: React.ReactNode;
+  readonly className?: string;
+}) {
+  return (
+    <td
+      className={`flex items-center justify-between gap-4 border-border px-4 py-2 md:table-cell md:border-b-0 md:py-4 ${className ?? ''}`}
+    >
+      <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground md:hidden">
+        {label}
+      </span>
+      {children}
+    </td>
+  );
+}
+
 export function ProductRow({
   product: p,
-  top,
-  height,
+  index,
+  measureRef,
   onEdit,
   onDelete,
 }: ProductRowProps) {
   return (
-    <div
-      style={{
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        width: '100%',
-        height,
-        transform: `translateY(${top}px)`,
-      }}
-      className={cn(
-        'grid border-b border-border px-4 transition-colors hover:bg-muted/40',
-        GRID_COLS,
-      )}
+    <tr
+      ref={measureRef}
+      data-index={index}
+      className="block border-b border-border transition-colors last:border-0 hover:bg-muted/40 md:table-row md:border-b"
     >
-      <div className="flex items-center font-mono text-xs text-muted-foreground">
-        {p.sku}
-      </div>
-      <div className="flex items-center text-sm font-medium">{p.name}</div>
-      <div className="flex items-center text-sm text-muted-foreground">
-        {p.category}
-      </div>
-      <div className="flex items-center text-sm">${p.price.toFixed(2)}</div>
-      <div className="flex items-center text-sm">{p.stock}</div>
-      <div className="flex items-center text-sm text-muted-foreground">
-        {p.weight > 0 ? `${p.weight} kg` : '—'}
-      </div>
-      <div className="flex items-center">
+      <Cell label="SKU">
+        <span className="font-mono text-xs text-muted-foreground">{p.sku}</span>
+      </Cell>
+
+      <Cell label="Product Name" className=" md:w-[250px]">
+        <span className="text-sm font-medium">{p.name}</span>
+      </Cell>
+
+      <Cell label="Category">
+        <span className="text-sm text-muted-foreground">{p.category}</span>
+      </Cell>
+
+      <Cell label="Price">
+        <span className="text-sm">${p.price.toFixed(2)}</span>
+      </Cell>
+
+      <Cell label="Stock">
+        <span className="text-sm">{p.stock}</span>
+      </Cell>
+
+      <Cell label="Weight">
+        <span className="text-sm text-muted-foreground">
+          {p.weight > 0 ? `${p.weight} kg` : '—'}
+        </span>
+      </Cell>
+
+      <Cell label="Status">
         <StatusBadge status={p.status} />
-      </div>
-      <div className="flex items-center">
-        <Button variant="ghost" size="xs" onClick={() => onEdit(p)}>
+      </Cell>
+
+      <td className="flex items-center gap-2 px-4 py-2 md:table-cell md:py-0">
+        <Button
+          variant="secondary"
+          className="flex-1"
+          onClick={() => onEdit(p)}
+        >
           Edit
         </Button>
         <Button
-          variant="ghost"
-          size="xs"
-          className="text-destructive hover:text-destructive"
+          variant="destructive"
+          className="text-destructive hover:text-destructive flex-1"
           onClick={() => onDelete(p)}
         >
           Delete
         </Button>
-      </div>
-    </div>
+      </td>
+    </tr>
   );
 }

@@ -3,13 +3,12 @@
 import { useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Loader2 } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import { useIntersectionObserver } from '@/hooks/use-intersection-observer';
 import type { Product } from '../types';
-import { ProductRow, GRID_COLS, COLUMNS } from './product-row';
-import { ROW_HEIGHT } from '../data';
+import { ProductRow } from './product-row';
 import { EditProductModal } from '../modals/edit-product/modal';
 import { DeleteProductModal } from '../modals/delete-modal/modal';
+import { COLUMNS, ROW_HEIGHT } from '../constants/products';
 
 interface ProductsTableProps {
   readonly products: Product[];
@@ -37,6 +36,7 @@ export function ProductsTable({
     count: products.length,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => ROW_HEIGHT,
+    measureElement: (el) => el.getBoundingClientRect().height,
     overscan: 8,
   });
 
@@ -45,6 +45,12 @@ export function ProductsTable({
     threshold: 0.1,
     enabled: hasNextPage && !isFetchingNextPage,
   });
+
+  const virtualItems = rowVirtualizer.getVirtualItems();
+  const totalSize = rowVirtualizer.getTotalSize();
+  const paddingTop = virtualItems.length > 0 ? virtualItems[0].start : 0;
+  const paddingBottom =
+    virtualItems.length > 0 ? totalSize - (virtualItems.at(-1)?.end ?? 0) : 0;
 
   return (
     <>
@@ -62,24 +68,8 @@ export function ProductsTable({
           if (!open) setDeletingProduct(null);
         }}
       />
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xs">
-        <div
-          className={cn(
-            'grid shrink-0 border-b border-border bg-muted/40 px-4',
-            GRID_COLS,
-          )}
-          style={{ height: ROW_HEIGHT - 8 }}
-        >
-          {COLUMNS.map((col) => (
-            <div
-              key={col}
-              className="flex items-center text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
-            >
-              {col}
-            </div>
-          ))}
-        </div>
 
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xs">
         <div ref={scrollRef} className="flex-1 overflow-y-auto">
           {isLoading && (
             <div className="flex h-48 items-center justify-center gap-2 text-sm text-muted-foreground">
@@ -87,29 +77,53 @@ export function ProductsTable({
               Loading products…
             </div>
           )}
+
           {!isLoading && products.length === 0 && (
             <div className="flex h-48 items-center justify-center text-sm text-muted-foreground">
               No products match your filters.
             </div>
           )}
+
           {!isLoading && products.length > 0 && (
-            <div
-              style={{
-                height: rowVirtualizer.getTotalSize(),
-                position: 'relative',
-              }}
-            >
-              {rowVirtualizer.getVirtualItems().map((vRow) => (
-                <ProductRow
-                  key={vRow.key}
-                  product={products[vRow.index]}
-                  top={vRow.start}
-                  height={vRow.size}
-                  onEdit={setEditingProduct}
-                  onDelete={setDeletingProduct}
-                />
-              ))}
-            </div>
+            <table className="w-full border-collapse">
+              <thead className="sticky top-0 z-10 hidden bg-muted md:table-header-group">
+                <tr>
+                  {COLUMNS.map((col) => (
+                    <th
+                      key={col}
+                      className="border-b border-border px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
+                    >
+                      {col}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+
+              <tbody>
+                {paddingTop > 0 && (
+                  <tr style={{ height: paddingTop }}>
+                    <td colSpan={COLUMNS.length} />
+                  </tr>
+                )}
+
+                {virtualItems.map((vRow) => (
+                  <ProductRow
+                    key={vRow.key}
+                    index={vRow.index}
+                    product={products[vRow.index]}
+                    measureRef={rowVirtualizer.measureElement}
+                    onEdit={setEditingProduct}
+                    onDelete={setDeletingProduct}
+                  />
+                ))}
+
+                {paddingBottom > 0 && (
+                  <tr style={{ height: paddingBottom }}>
+                    <td colSpan={COLUMNS.length} />
+                  </tr>
+                )}
+              </tbody>
+            </table>
           )}
 
           <div ref={sentinelRef} className="h-1" />
@@ -128,9 +142,6 @@ export function ProductsTable({
             <strong className="text-foreground">{products.length}</strong> of{' '}
             <strong className="text-foreground">{total}</strong> products
           </span>
-          {!hasNextPage && total > 0 && (
-            <span className="text-xs">All products loaded</span>
-          )}
         </div>
       </div>
     </>

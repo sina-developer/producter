@@ -28,7 +28,7 @@ export function Sidebar({ onClose }: SidebarProps) {
   const pathname = usePathname();
   const user = {
     name: 'Sina',
-    email: 'sina@dotone.ir',
+    email: 'sina@producter.ir',
     avatar: 'https://github.com/sina-developer.png',
   };
 

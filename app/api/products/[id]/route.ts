@@ -12,7 +12,7 @@ const updateSchema = z.object({
   status: z.enum(['In Stock', 'Low Stock', 'Out of Stock'] as const),
 });
 
-// ─── PUT /api/products/:id ────────────────────────────────────────────────────
+// ---- PUT /api/products/:id
 
 export async function PUT(
   request: NextRequest,
@@ -22,7 +22,10 @@ export async function PUT(
   const numId = Number(id);
 
   if (!Number.isInteger(numId) || numId <= 0) {
-    return Response.json({ error: { message: 'Invalid product id' } }, { status: 400 });
+    return Response.json(
+      { error: { message: 'Invalid product id' } },
+      { status: 400 },
+    );
   }
 
   const body: unknown = await request.json();
@@ -39,7 +42,10 @@ export async function PUT(
   const index = products.findIndex((p) => p.id === numId);
 
   if (index === -1) {
-    return Response.json({ error: { message: 'Product not found' } }, { status: 404 });
+    return Response.json(
+      { error: { message: 'Product not found' } },
+      { status: 404 },
+    );
   }
 
   const updated: Product = {
@@ -53,7 +59,7 @@ export async function PUT(
   return Response.json(updated);
 }
 
-// ─── DELETE /api/products/:id ─────────────────────────────────────────────────
+// ---- DELETE /api/products/:id
 
 export async function DELETE(
   _request: NextRequest,
@@ -63,14 +69,20 @@ export async function DELETE(
   const numId = Number(id);
 
   if (!Number.isInteger(numId) || numId <= 0) {
-    return Response.json({ error: { message: 'Invalid product id' } }, { status: 400 });
+    return Response.json(
+      { error: { message: 'Invalid product id' } },
+      { status: 400 },
+    );
   }
 
   const products = readProducts();
   const index = products.findIndex((p) => p.id === numId);
 
   if (index === -1) {
-    return Response.json({ error: { message: 'Product not found' } }, { status: 404 });
+    return Response.json(
+      { error: { message: 'Product not found' } },
+      { status: 404 },
+    );
   }
 
   products.splice(index, 1);

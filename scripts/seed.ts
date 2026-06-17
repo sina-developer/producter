@@ -77,12 +77,16 @@ function generateProduct(index: number): Product {
       faker.commerce.price({ min: 9.99, max: 999, dec: 2 }),
     ),
     stock,
-    weight: Number.parseFloat(faker.number.float({ min: minW, max: maxW, fractionDigits: 1 }).toFixed(1)),
+    weight: Number.parseFloat(
+      faker.number
+        .float({ min: minW, max: maxW, fractionDigits: 1 })
+        .toFixed(1),
+    ),
     status: deriveStatus(stock),
   };
 }
 
-const COUNT = 124;
+const COUNT = 200;
 const products: Product[] = Array.from({ length: COUNT }, (_, i) =>
   generateProduct(i),
 );

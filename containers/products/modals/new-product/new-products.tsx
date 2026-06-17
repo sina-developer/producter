@@ -54,6 +54,7 @@ export function AddNewProductModal({
     mutationFn: addProduct,
     onSuccess: (created) => {
       queryClient.invalidateQueries({ queryKey: ['products'] });
+      queryClient.removeQueries({ queryKey: ['check-sku'] });
       onSubmit?.(created);
       handleOpenChange(false);
       toast.success('Product created successfully');

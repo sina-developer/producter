@@ -11,7 +11,9 @@ export interface CreateProductPayload {
   status: Status;
 }
 
-export async function addProduct(payload: CreateProductPayload): Promise<Product> {
+export async function addProduct(
+  payload: CreateProductPayload,
+): Promise<Product> {
   const res = await http.post<Product>('/products', payload);
   return res.data;
 }

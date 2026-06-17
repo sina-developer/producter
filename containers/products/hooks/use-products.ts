@@ -1,13 +1,12 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { listProducts } from '@/services/products/list';
+import { PAGE_SIZE } from '../constants/products';
 
 export interface ProductFilters {
   search: string;
   category: string;
   status: string;
 }
-
-const LIMIT = 20;
 
 export function useProducts(filters: ProductFilters) {
   const category = filters.category === 'all' ? undefined : filters.category;
@@ -19,7 +18,7 @@ export function useProducts(filters: ProductFilters) {
     queryFn: ({ pageParam, signal }) =>
       listProducts({
         page: pageParam,
-        limit: LIMIT,
+        limit: PAGE_SIZE,
         search,
         category,
         status,

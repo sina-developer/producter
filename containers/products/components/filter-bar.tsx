@@ -31,7 +31,7 @@ export function FilterBar({
   onReset,
 }: FilterBarProps) {
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-3 shadow-xs">
+    <div className="flex flex-col md:flex-row md:items-center gap-2 rounded-xl border border-border bg-card p-3 shadow-xs">
       <div className="relative min-w-48 flex-1">
         <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -43,7 +43,7 @@ export function FilterBar({
       </div>
 
       <Select value={category} onValueChange={onCategoryChange}>
-        <SelectTrigger className="w-40">
+        <SelectTrigger className="w-full md:w-40">
           <SelectValue placeholder="All Categories" />
         </SelectTrigger>
         <SelectContent>
@@ -57,7 +57,7 @@ export function FilterBar({
       </Select>
 
       <Select value={status} onValueChange={onStatusChange}>
-        <SelectTrigger className="w-36">
+        <SelectTrigger className="w-full md:w-36">
           <SelectValue placeholder="Any Status" />
         </SelectTrigger>
         <SelectContent>
@@ -70,9 +70,10 @@ export function FilterBar({
         </SelectContent>
       </Select>
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto w-full md:w-auto flex items-center gap-2">
         <Button
           variant="outline"
+          className="flex-1"
           disabled={!search && category === 'all' && status === 'all'}
           onClick={onReset}
         >
@@ -81,7 +82,7 @@ export function FilterBar({
         </Button>
         <AddNewProductModal
           trigger={
-            <Button>
+            <Button className="flex-1">
               <Plus />
               Add Product
             </Button>
