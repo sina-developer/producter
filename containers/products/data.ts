@@ -1,4 +1,5 @@
-import type { Category, Product, Status } from './types';
+import type { Product, Status } from './types';
+import { CATEGORIES, CAT_PREFIX } from '@/constants/products';
 
 const PRODUCT_NAMES = [
   'Precision Gaming Mouse',
@@ -15,10 +16,8 @@ const PRODUCT_NAMES = [
   'Portable Charger 20000mAh',
 ];
 
-const CATEGORIES: Category[] = ['Electronics', 'Furniture', 'Apparel'];
 const PRICES = [59.99, 249, 45, 129, 499, 65, 159, 180, 39.99, 299, 29.99, 49.99];
 const STOCKS = [142, 8, 0, 53, 12, 4, 210, 0, 87, 3, 25, 0];
-const CAT_PREFIX: Record<Category, string> = { Electronics: 'ELE', Furniture: 'FUR', Apparel: 'APP' };
 
 function deriveStatus(stock: number): Status {
   if (stock === 0) return 'Out of Stock';

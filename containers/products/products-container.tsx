@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
 
 import { ALL_PRODUCTS, PAGE_SIZE, ROW_HEIGHT } from './data';
 import { ProductRow, GRID_COLS, COLUMNS } from './components/product-row';
+import { CATEGORIES, STATUSES } from '@/constants/products';
 
 export function ProductsContainer() {
   const [search, setSearch] = useState('');
@@ -102,9 +103,7 @@ export function ProductsContainer() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Categories</SelectItem>
-            <SelectItem value="Electronics">Electronics</SelectItem>
-            <SelectItem value="Furniture">Furniture</SelectItem>
-            <SelectItem value="Apparel">Apparel</SelectItem>
+            {CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
           </SelectContent>
         </Select>
 
@@ -114,9 +113,7 @@ export function ProductsContainer() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Any Status</SelectItem>
-            <SelectItem value="In Stock">In Stock</SelectItem>
-            <SelectItem value="Low Stock">Low Stock</SelectItem>
-            <SelectItem value="Out of Stock">Out of Stock</SelectItem>
+            {STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
           </SelectContent>
         </Select>
 
