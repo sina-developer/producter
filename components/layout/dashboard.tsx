@@ -19,7 +19,7 @@ export function DashboardLayout({
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="flex flex-1 h-screen flex-col min-w-0 overflow-hidden">
+    <div className="flex flex-1 h-screen flex-col min-w-0 overflow-hidden max-h-screen">
       <Header
         title={title}
         projectName={projectName}
@@ -36,7 +36,7 @@ export function DashboardLayout({
             <Sidebar onClose={() => setSidebarOpen(false)} />
           </SheetContent>
         </Sheet>
-        <main className="flex-1 overflow-y-auto p-6">{children}</main>
+        <main className="flex-1 overflow-y-auto p-6 ">{children}</main>
       </div>
     </div>
   );
