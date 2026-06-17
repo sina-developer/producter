@@ -1,8 +1,17 @@
+import { z } from 'zod';
 import type { NextRequest } from 'next/server';
-import data from '@/data.json';
-import type { Product } from '@/containers/products/types';
+import type { Product, Status } from '@/containers/products/types';
+import { readProducts, writeProducts } from './_helpers';
 
-const products = data.products as Product[];
+// ─── Shared utils ─────────────────────────────────────────────────────────────
+
+function deriveStatus(stock: number): Status {
+  if (stock === 0) return 'Out of Stock';
+  if (stock <= 10) return 'Low Stock';
+  return 'In Stock';
+}
+
+// ─── GET /api/products ────────────────────────────────────────────────────────
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -15,6 +24,8 @@ export async function GET(request: NextRequest) {
     100,
     Math.max(1, Number(searchParams.get('limit') ?? 20)),
   );
+
+  const products = readProducts();
 
   const filtered = products.filter((p) => {
     const matchCategory = !category || p.category === category;
@@ -29,10 +40,9 @@ export async function GET(request: NextRequest) {
   const total = filtered.length;
   const totalPages = Math.ceil(total / limit);
   const offset = (page - 1) * limit;
-  const items = filtered.slice(offset, offset + limit);
 
   return Response.json({
-    data: items,
+    data: filtered.slice(offset, offset + limit),
     pagination: {
       page,
       limit,
@@ -42,4 +52,56 @@ export async function GET(request: NextRequest) {
       hasPrev: page > 1,
     },
   });
+}
+
+// ─── POST /api/products ───────────────────────────────────────────────────────
+
+const createProductSchema = z.object({
+  name: z.string().min(1, 'Name is required'),
+  sku: z.string().min(1, 'SKU is required'),
+  category: z.enum(['Electronics', 'Furniture', 'Apparel'] as const),
+  price: z.coerce.number().positive('Price must be greater than 0'),
+  stock: z.coerce.number().int().min(0, 'Stock must be 0 or more'),
+});
+
+export async function POST(request: NextRequest) {
+  const body: unknown = await request.json();
+  const parsed = createProductSchema.safeParse(body);
+
+  if (!parsed.success) {
+    const errors = Object.fromEntries(
+      parsed.error.issues.map((issue) => [issue.path.join('.'), issue.message]),
+    );
+    return Response.json({ errors }, { status: 422 });
+  }
+
+  const { name, sku, category, price, stock } = parsed.data;
+  const products = readProducts();
+
+  const skuTaken = products.some(
+    (p) => p.sku.toLowerCase() === sku.toLowerCase(),
+  );
+  if (skuTaken) {
+    return Response.json(
+      { error: { message: 'This SKU is already in use' } },
+      { status: 409 },
+    );
+  }
+
+  const nextId =
+    products.length > 0 ? Math.max(...products.map((p) => p.id)) + 1 : 1;
+
+  const newProduct: Product = {
+    id: nextId,
+    sku: sku.toUpperCase(),
+    name,
+    category,
+    price,
+    stock,
+    status: deriveStatus(stock),
+  };
+
+  writeProducts([newProduct, ...products]);
+
+  return Response.json(newProduct, { status: 201 });
 }

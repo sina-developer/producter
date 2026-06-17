@@ -18,8 +18,10 @@ export class ApiError extends Error {
 }
 
 interface ApiErrorPayload {
-  message?: string;
-  data?: unknown;
+  error?: {
+    message?: string;
+    [key: string]: unknown;
+  };
 }
 
 const DEFAULT_TIMEOUT_MS = 30_000;
@@ -42,8 +44,8 @@ export function createApiClient(
     (error: AxiosError<ApiErrorPayload>) => {
       const status = error.response?.status ?? 0;
       const payload = error.response?.data;
-      const message = payload?.message ?? error.message ?? 'Network error';
-      return Promise.reject(new ApiError(message, status, payload?.data));
+      const message = payload?.error?.message ?? error.message ?? 'Network error';
+      return Promise.reject(new ApiError(message, status, payload?.error));
     },
   );
 

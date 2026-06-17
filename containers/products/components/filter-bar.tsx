@@ -1,6 +1,7 @@
-import { Search, Download, Plus } from 'lucide-react';
+import { Search, Plus, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { AddNewProductModal } from '../modals/new-product/new-products';
 import {
   Select,
   SelectContent,
@@ -17,6 +18,7 @@ interface FilterBarProps {
   readonly onSearchChange: (value: string) => void;
   readonly onCategoryChange: (value: string) => void;
   readonly onStatusChange: (value: string) => void;
+  readonly onReset: () => void;
 }
 
 export function FilterBar({
@@ -26,6 +28,7 @@ export function FilterBar({
   onSearchChange,
   onCategoryChange,
   onStatusChange,
+  onReset,
 }: FilterBarProps) {
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-3 shadow-xs">
@@ -68,10 +71,22 @@ export function FilterBar({
       </Select>
 
       <div className="ml-auto flex items-center gap-2">
-        <Button>
-          <Plus />
-          Add Product
+        <Button
+          variant="outline"
+          disabled={!search && category === 'all' && status === 'all'}
+          onClick={onReset}
+        >
+          <X />
+          Clear Filters
         </Button>
+        <AddNewProductModal
+          trigger={
+            <Button>
+              <Plus />
+              Add Product
+            </Button>
+          }
+        />
       </div>
     </div>
   );
