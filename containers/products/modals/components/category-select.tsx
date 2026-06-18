@@ -32,7 +32,7 @@ export function CategorySelect() {
             <SelectTrigger className="w-full">
               <SelectValue placeholder="Select a category" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent >
               {CATEGORIES.map((c) => (
                 <SelectItem key={c} value={c}>
                   {c}

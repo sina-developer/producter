@@ -86,7 +86,7 @@ export function AddNewProductModal({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
 
-      <DialogContent className="sm:max-w-lg gap-0 p-0 overflow-hidden">
+      <DialogContent className="sm:max-w-lg gap-0 p-0 overflow-hidden" >
         <DialogHeader className="px-6 pt-6 pb-5">
           <DialogTitle className="text-lg font-semibold">
             Add New Product
